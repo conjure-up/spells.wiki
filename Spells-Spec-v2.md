@@ -12,7 +12,7 @@ lxd:
     sed "s/##MODEL##/$JUJU_MODEL/" $STEP_PATH/lxd-profile.yaml | lxc profile edit "juju-$JUJU_MODEL"
 ```
 
-This would allow the provider **lxd** process an arbitrary script to update it's LXD profile.
+This would allow the provider **lxd** process an arbitrary script to update it's LXD profile. The YAML could also interpolate variables defined via environment variables.
 
 # Deploy Done
 
