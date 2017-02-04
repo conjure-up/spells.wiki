@@ -8,11 +8,43 @@ A `pre-deploy.yaml`:
 
 ```yaml
 lxd:
-  script: |
-    sed "s/##MODEL##/$JUJU_MODEL/" $STEP_PATH/lxd-profile.yaml | lxc profile edit "juju-$JUJU_MODEL"
+  name: juju-$JUJU_MODEL
+  config:
+    boot.autostart: "true"
+    linux.kernel_modules: ip_tables,ip6_tables,netlink_diag,nf_nat,overlay
+    raw.lxc: |
+      lxc.aa_profile=unconfined
+      lxc.mount.auto=proc:rw sys:rw
+    security.nesting: "true"
+    security.privileged: "true"
+  description: ""
+  devices:
+    aadisable:
+      path: /sys/module/nf_conntrack/parameters/hashsize
+      source: /dev/null
+      type: disk
+    aadisable1:
+      path: /sys/module/apparmor/parameters/enabled
+      source: /dev/null
+      type: disk
+    eth0:
+      mtu: "9000"
+      name: eth0
+      nictype: bridged
+      parent: lxdbr0
+      type: nic
+    eth1:
+      mtu: "9000"
+      name: eth1
+      nictype: bridged
+      parent: conjureup0
+      type: nic
+    root:
+      path: /
+      type: disk
 ```
 
-This would allow the provider **lxd** process an arbitrary script to update it's LXD profile. The YAML could also interpolate variables defined via environment variables.
+This would allow the provider **lxd** process a LXD profile, in this case we know we can apply provider specific properties. The YAML could also interpolate variables defined via environment variables.
 
 # Deploy Done
 
