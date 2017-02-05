@@ -52,16 +52,4 @@ Waiting for applications to be complete can be challenging, one way to solve thi
 
 ## Proposal
 
-A `deploy-done.yaml` to describe what a _ready_ deployment looks like:
-
-```yaml
-applications:
-  glance:
-    units: 1
-    ready-states: [active]
-  openstack-dashboard:
-    units: 1
-    ready-states: [active]
-```
-
-**conjure-up** would then process this YAML for verifying an initial deployment is "ready" for post processing.
+Is to use `juju-wait` for determining when a deployment is ready. We can accomplish this 2 ways, code this check into conjure-up itself and remove the use of `00-deploy_done` or give the user the flexibility to define their own idea of a ready deployment and have this as an alternative as seen https://github.com/conjure-up/spells/pull/43.
