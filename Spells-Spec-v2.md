@@ -8,7 +8,7 @@ A `pre-deploy.yaml`:
 
 ```yaml
 lxd:
-  name: juju-{{ JUJU_MODEL }}
+  name: juju-{{ env['JUJU_MODEL'] }}
   config:
     boot.autostart: "true"
     linux.kernel_modules: ip_tables,ip6_tables,netlink_diag,nf_nat,overlay
