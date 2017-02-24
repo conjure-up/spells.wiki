@@ -4,44 +4,27 @@ A pre deployment script tends to be something that needs to edit some particular
 
 ## Proposal
 
-A `pre-deploy.yaml`:
+A basic shell script that does a sed replace.
 
-```yaml
-lxd:
-  name: juju-{{ env['JUJU_MODEL'] }}
-  config:
-    boot.autostart: "true"
-    linux.kernel_modules: ip_tables,ip6_tables,netlink_diag,nf_nat,overlay
-    raw.lxc: |
-      lxc.aa_profile=unconfined
-      lxc.mount.auto=proc:rw sys:rw
-    security.nesting: "true"
-    security.privileged: "true"
-  description: ""
-  devices:
-    aadisable:
-      path: /sys/module/nf_conntrack/parameters/hashsize
-      source: /dev/null
-      type: disk
-    aadisable1:
-      path: /sys/module/apparmor/parameters/enabled
-      source: /dev/null
-      type: disk
-    eth0:
-      mtu: "9000"
-      name: eth0
-      nictype: bridged
-      parent: lxdbr0
-      type: nic
-    eth1:
-      mtu: "9000"
-      name: eth1
-      nictype: bridged
-      parent: conjureup0
-      type: nic
-    root:
-      path: /
-      type: disk
+```bash
+#!/bin/bash
+
+set -eu
+
+# Path to executing script
+SCRIPT=$(readlink -e $0)
+
+# Directory housing script
+SCRIPTPATH=$(dirname $SCRIPT)
+
+. $CONJURE_UP_SPELLSDIR/sdk/common.sh
+
+if [[ "$JUJU_PROVIDERTYPE" == "lxd" ]]; then
+    debug "Running pre-deploy for $CONJURE_UP_SPELL"
+    sed "s/##MODEL##/$JUJU_MODEL/" $SCRIPTPATH/lxd-profile.yaml | lxc profile edit "juju-$JUJU_MODEL" || exposeResult "Failed to set profile" $? "false"
+fi
+
+exposeResult "Successful pre-deploy." 0 "true"
 ```
 
 This would allow the provider **lxd** process a LXD profile, in this case we know we can apply provider specific properties. The YAML could also interpolate variables defined via environment variables.
