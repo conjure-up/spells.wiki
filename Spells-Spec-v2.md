@@ -1,3 +1,31 @@
+# SDK
+
+A common set of functions for spell authors to use if they wish.
+
+## Proposal
+
+A common `sdk` directory in the spells registry to be available to all spells:
+
+https://github.com/conjure-up/spells/tree/master/sdk
+
+# Custom charm options
+
+Add ability to side-load certain charm option customizations to the charmstore bundles. This is a way for a spell author to utilize the charmstore bundle but then make certain changes to charms for the provider(s) they want to deploy to. For example, OpenStack spell under localhost provider may want to disable the block devices the LXD charm can write to.
+
+## Proposal
+
+A **bundle-custom.yaml** file to reside in the spells top-level directory. An example:
+
+```yaml
+services:
+  lxd:
+    options:
+       block-devices: None
+```
+
+This will override the LXD options in the openstack-lxd bundle:
+https://api.jujucharms.com/charmstore/v5/~openstack-charmers/openstack-lxd/archive/bundle.yaml
+
 # Pre deploy
 
 A pre deployment script tends to be something that needs to edit some particular config like a LXD profile prior to deploying the applications.
